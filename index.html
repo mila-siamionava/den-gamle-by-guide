@@ -65,11 +65,18 @@ main{margin-left:0;padding:16px}.cols{grid-template-columns:1fr}.grid{grid-templ
 #christmas{background:#fff;border:1px solid var(--line);border-radius:10px;padding:16px 20px}#christmas h2{margin-top:0}
 body.single main>#christmas.show{display:block;margin-top:0}body:not(.single) #christmas{display:none}#christmas .excat{font-size:21px}
 #side{bottom:calc(56px + env(safe-area-inset-bottom))!important}
-#rbar{position:fixed;left:0;right:0;bottom:calc(56px + env(safe-area-inset-bottom));z-index:40;background:#8b2e1f;color:#fff;font:600 13px/1.3 system-ui,sans-serif;display:none;align-items:center;gap:6px;padding:6px 8px}
-#rbar.on{display:flex}#rbar a{color:#fff;text-decoration:none;background:rgba(255,255,255,.16);border-radius:6px;padding:6px 8px;max-width:38%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#rbar .mid{flex:1;text-align:center}#rbar .mid a{background:none;padding:0;text-decoration:underline}
-body.hasr{padding-bottom:calc(100px + env(safe-area-inset-bottom))!important}
-@media(min-width:900px){#rbar{left:300px}}
+#rbar{position:fixed;left:0;right:0;bottom:calc(56px + env(safe-area-inset-bottom));z-index:40;background:#8b2e1f;color:#fff;font:600 13px/1.25 system-ui,sans-serif;display:none;align-items:stretch;gap:6px;padding:6px 8px}
+#rbar.on{display:flex}#rbar a,#rbar button{color:#fff;text-decoration:none;background:rgba(255,255,255,.16);border:0;border-radius:8px;padding:8px;font:600 13px/1.25 system-ui,sans-serif;cursor:pointer}
+#rbar .nav{max-width:30%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:flex;align-items:center}
+#rbar .mid{flex:1;display:flex;gap:6px}#rbar .mid button{flex:1}#rbar button.add{background:#fff;color:#8b2e1f}
+#rlist{position:fixed;left:0;right:0;bottom:calc(56px + env(safe-area-inset-bottom));max-height:70vh;overflow-y:auto;background:#fffdf8;z-index:45;border-top:3px solid #8b2e1f;box-shadow:0 -6px 24px rgba(0,0,0,.25);font-family:system-ui,sans-serif;display:none;padding:10px 12px 14px}
+#rlist.on{display:block}#rlist h4{margin:0 0 8px;display:flex;justify-content:space-between;align-items:center;font-size:17px;color:#8b2e1f}
+#rlist h4 button{border:0;background:#eee;border-radius:16px;width:32px;height:32px;font-size:18px}
+#rlist ol{margin:0;padding:0;list-style:none}#rlist li a{display:flex;gap:10px;align-items:center;padding:9px 6px;border-bottom:1px solid #e3dccf;color:#1d1b18;text-decoration:none;font-size:15px}
+#rlist li a b{background:#8b2e1f;color:#fff;border-radius:12px;min-width:24px;height:24px;line-height:24px;text-align:center;font-size:12px}
+#rlist li.cur a{background:#fde2e0}#rlist .ed{display:block;text-align:center;margin-top:10px;padding:10px;border-radius:8px;background:#8b2e1f;color:#fff;text-decoration:none;font-weight:600}
+body.hasr{padding-bottom:calc(110px + env(safe-area-inset-bottom))!important}
+@media(min-width:900px){#rbar,#rlist{left:300px}}
 </style><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#8a6d3b"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Gamle By"><style id="tabcss">
 #tabs{position:fixed;left:0;right:0;bottom:0;height:calc(56px + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom);display:flex;background:#fffdf8;border-top:1px solid #e3dccf;z-index:50;font-family:system-ui,-apple-system,sans-serif;box-shadow:0 -2px 10px rgba(0,0,0,.08)}
 #tabs a{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;color:#6b645a;text-decoration:none;font-size:11px;font-weight:600}
@@ -512,16 +519,27 @@ function route(){const h=decodeURIComponent(location.hash.slice(1));document.que
  document.body.classList.remove('single');document.body.classList.toggle('all',h=='all');document.title='Den Gamle By Guide';
  if(h&&h!='all'){const t=document.getElementById(h);if(t)requestAnimationFrame(()=>t.scrollIntoView({behavior:'instant'}))}else top0()}
 addEventListener('hashchange',route);route();
-</script><div id="rbar"></div><script>
-(function(){const N={};WALK.walk.forEach(w=>{if(!N[w.num])N[w.num]=w});
-function upd(){const h=decodeURIComponent(location.hash.slice(1)),b=document.getElementById('rbar');let r=[];
- try{r=JSON.parse(localStorage.getItem('dgb_route')||'[]')}catch(e){}
- r=r.filter(n=>N[n]);const i=r.findIndex(n=>N[n].id==h);
- if(!h.startsWith('stop_')||i<0){b.classList.remove('on');document.body.classList.remove('hasr');return}
- const p=r[i-1],q=r[i+1],L=n=>'#'+N[n].id;
- b.innerHTML=(p?'<a href="'+L(p)+'">← '+p+'. '+(N[p].label||N[p].name)+'</a>':'<span style="width:20px"></span>')+
-  '<span class="mid">My route: '+(i+1)+' of '+r.length+'<br><a href="planner.html">edit</a></span>'+
-  (q?'<a href="'+L(q)+'">'+q+'. '+(N[q].label||N[q].name)+' →</a>':'<span>🏁 Last</span>');
+</script><div id="rlist"></div><div id="rbar"></div><script>
+(function(){const N={},NUM={};WALK.walk.forEach(w=>{if(!N[w.num])N[w.num]=w;if(!NUM[w.id])NUM[w.id]=w.num});
+const b=document.getElementById('rbar'),R=document.getElementById('rlist');
+const get=()=>{try{const r=JSON.parse(localStorage.getItem('dgb_route')||'[]');return Array.isArray(r)?r.filter(n=>N[n]):[]}catch(e){return[]}};
+const put=r=>{try{localStorage.setItem('dgb_route',JSON.stringify(r))}catch(e){alertBox('Could not save on this phone')}};
+const nm=n=>n+'. '+(N[n].label||N[n].name),L=n=>'#'+N[n].id;
+function alertBox(t){b.querySelector('.mid').textContent=t}
+function list(){const r=get(),h=decodeURIComponent(location.hash.slice(1));
+ R.innerHTML='<h4>My route ('+r.length+' stops)<button aria-label="Close">×</button></h4>'+(r.length?'<ol>'+r.map((n,i)=>'<li class="'+(N[n].id==h?'cur':'')+'"><a href="'+L(n)+'"><b>'+(i+1)+'</b><span>'+nm(n)+'</span></a></li>').join('')+'</ol>':'<p>No stops yet. Open a stop and press <b>＋ Add to my route</b>, or plan it on the map.</p>')+'<a class="ed" href="planner.html">🗺️ Edit route on the map</a>';
+ R.querySelector('h4 button').onclick=()=>R.classList.remove('on');R.classList.add('on')}
+R.addEventListener('click',e=>{if(e.target.closest('li a'))R.classList.remove('on')});
+function upd(){const h=decodeURIComponent(location.hash.slice(1)),r=get();R.classList.remove('on');
+ const me=NUM[h];if(!h.startsWith('stop_')||!me){b.classList.remove('on');document.body.classList.remove('hasr');return}
+ const i=r.findIndex(n=>N[n].id==h),p=i>0?r[i-1]:null,q=i>=0?r[i+1]:null;
+ b.innerHTML=(p?'<a class="nav" href="'+L(p)+'">← '+nm(p)+'</a>':'')+
+  '<span class="mid">'+(i<0?'<button class="add" data-a="add">＋ Add to my route</button>':'<button data-a="rm">✓ '+(i+1)+' of '+r.length+' · remove</button>')+'<button data-a="list">☰ Route ('+r.length+')</button></span>'+
+  (q?'<a class="nav" href="'+L(q)+'">'+nm(q)+' →</a>':'');
  b.classList.add('on');document.body.classList.add('hasr')}
-addEventListener('hashchange',upd);upd()})();
+b.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;const a=t.dataset.a,h=decodeURIComponent(location.hash.slice(1));let r=get();
+ if(a=='add'){if(!r.some(n=>N[n].id==h))r.push(NUM[h]);put(r);upd()}
+ else if(a=='rm'){r=r.filter(n=>N[n].id!=h);put(r);upd()}
+ else if(a=='list'){R.classList.contains('on')?R.classList.remove('on'):list()}});
+addEventListener('hashchange',upd);addEventListener('pageshow',upd);addEventListener('storage',upd);upd()})();
 </script><nav id="tabs"><a href="index.html#top" class="on"><span>📖</span>Guide</a><a href="planner.html"><span>🗺️</span>My route</a><a href="index.html#christmas"><span>🎄</span>Christmas</a><a href="library.html"><span>📚</span>Library</a></nav><script>if("serviceWorker" in navigator){addEventListener("load",()=>navigator.serviceWorker.register("sw.js"))}</script></body></html>
